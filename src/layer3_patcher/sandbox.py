@@ -54,8 +54,11 @@ FORBIDDEN_NAMES = frozenset({
 #: previous denylist silently permitted walrus assignments, match statements,
 #: starred unpacking and comprehension scopes. An allowlist fails closed.
 #:
-#: The core set was measured, not guessed: 432 patches generated across every
-#: pipeline, strategy and anomaly category use exactly these 39 node types.
+#: Measured, not guessed: the 144 patches the generator emits across every
+#: pipeline, strategy and anomaly category use 39 of the types below. The
+#: remainder are operators the current templates do not reach; they stay so
+#: that the screen is not brittle against a new template.
+#: tests/test_readme_claims.py keeps these counts honest.
 ALLOWED_NODES = frozenset({
     # -- module and function structure
     "Module", "FunctionDef", "arguments", "arg", "Return",

@@ -361,9 +361,22 @@ than silently defaulting.
 
 ## 📊 Measured Performance
 
-Measured on this repository, 12 runs across all four pipelines, deterministic
-Layer 2, no live HTTP. Reproduce with `python run_data_and_train.py` and
-`pytest tests/`.
+Measured 2026-11-22 on a single developer machine (Windows, CPython 3.11),
+12 runs across all four pipelines, deterministic Layer 2, no live HTTP.
+Reproduce with `python run_data_and_train.py` and `pytest tests/`.
+
+The millisecond figures below are the one set of numbers in this README that
+CI does not check, and cannot: wall-clock timings are a property of the
+machine that measured them, so asserting them would buy flakes rather than
+accuracy. Read them as a recorded observation with a date on it, not a
+guarantee — the ratios between stages are the durable part, not the
+absolute values.
+
+The code-derived counts elsewhere in this file — patches emitted, AST node
+types, the healing matrix, declared renames, dedup capacity — are recomputed
+from the code by `tests/test_readme_claims.py`, so they fail the build rather
+than go quietly stale. The detection-quality figures in the next section are
+reproducible from seed 42 but are not asserted yet.
 
 ### Latency
 
@@ -477,9 +490,13 @@ walrus assignments, `match` statements, comprehension scopes, starred
 unpacking, f-strings, decorators and nested functions. An allowlist rejects
 unknown syntax by default.
 
-The permitted set was derived empirically rather than guessed: 432 patches
-generated across every pipeline, strategy and anomaly category use exactly 39
-node types, and all 432 still validate. On top of the allowlist:
+The permitted set was derived empirically rather than guessed: the 144 patches
+the generator emits across every pipeline, strategy and anomaly category use
+39 distinct node types between them, and all 144 still validate. The list
+permits 54, the surplus being operators the current templates happen not to
+reach — `Mult`, `Mod`, `Break` and the like — kept because narrowing it to
+exactly what today's templates emit would make the screen brittle against any
+new template. On top of the allowlist:
 
 - dangerous builtin *names* are denied — allowlisting cannot cover these,
   since `eval(...)` is syntactically an ordinary `Call` on a `Name`;
@@ -585,6 +602,7 @@ container or VM with seccomp and no network.
     ├── test_outlier_healing.py     # range-driven diagnosis + clamping
     ├── test_provenance.py          # healed records disclose what changed
     ├── test_quarantine.py          # per-field missing-value policy
+    ├── test_readme_claims.py       # the README's counts, recomputed
     ├── test_sandbox_security.py    # allowlist screening; timeout enforced
     └── test_value_compatibility.py # rename inference beyond name similarity
 ```
@@ -708,7 +726,13 @@ letting the injector pick at random. An earlier random version masked a real
 defect: two semantic renames were never recovered, but the test only hit them
 when the RNG happened to choose those fields.
 
-`test_sandbox_security.py` validates all 432 patches the generator can emit
+`test_readme_claims.py` recomputes the counts this README states and asserts
+the prose still says them. It exists because a stale patch count — 432,
+against a true 144 — survived three rewrites here: the only test covering it
+asserted `>= 100`, and a floor will always let a number rot. The counts are
+now derived in the test, and the sentence has to match them.
+
+`test_sandbox_security.py` validates all 144 patches the generator can emit
 against the allowlist, so hardening the screen cannot silently break patch
 generation. `test_value_compatibility.py` asserts the rule baseline — not only
 the model — recognises every declared rename, on the principle that a feature
