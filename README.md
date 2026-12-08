@@ -159,6 +159,11 @@ in isolation can never be known to be a repeat, and the API's
 `/api/run-pipeline` therefore gives each request its own tracker and primes it
 explicitly when asked to simulate a replay.
 
+Order is load-bearing at training time too: `build_feature_matrix` replays the
+dataset through a single tracker in file order, so `duplicate_flag` is built
+exactly as a live stream would see it. Extracting features row-independently
+would leave the feature always zero and the duplicate class unlearnable.
+
 ### Layer 2 · Root-Cause Diagnosis (`src/layer2_diagnostician/`)
 
 Returns a Pydantic `DiagnosticReport`: cause, affected field, category,
@@ -506,7 +511,7 @@ server is not a production server — `waitress` is included for that.
 
 ### Residual risk
 
-The AST screen is a denylist over a restricted subset, not a capability
+The AST screen is an allowlist over a restricted subset, not a capability
 sandbox. It is appropriate for template-generated code and a meaningful
 obstacle to LLM-generated code, but it is not a security boundary against a
 determined attacker. For untrusted patch sources, run verification in a
@@ -693,18 +698,18 @@ dominated the runtime and made the suite fail without a network connection.
 What they cover:
 
 ```text
-tests/test_api_validation.py ..........                          [  4%]
-tests/test_dedup.py .....................                        [ 15%]
-tests/test_e2e_pipeline.py .                                     [ 15%]
-tests/test_heldout_data.py ..                                    [ 16%]
-tests/test_injector.py .                                         [ 17%]
-tests/test_layer1.py ..                                          [ 18%]
-tests/test_multidomain_healing.py ..........................     [ 30%]
-tests/test_outlier_healing.py ............                       [ 36%]
-tests/test_provenance.py .........                               [ 35%]
-tests/test_quarantine.py ................................        [ 48%]
-tests/test_sandbox_security.py ........................................ [ 65%]
-tests/test_value_compatibility.py .....................................[100%]
+tests/test_api_validation.py ............                               [  4%]
+tests/test_dedup.py ....................                                [ 13%]
+tests/test_e2e_pipeline.py .                                            [ 13%]
+tests/test_heldout_data.py ..                                           [ 14%]
+tests/test_injector.py .                                                [ 14%]
+tests/test_layer1.py ..                                                 [ 15%]
+tests/test_multidomain_healing.py ..................................................... [ 37%]
+tests/test_outlier_healing.py ............                              [ 42%]
+tests/test_provenance.py .........                                      [ 46%]
+tests/test_quarantine.py ................................               [ 59%]
+tests/test_sandbox_security.py ........................................ [ 76%]
+tests/test_value_compatibility.py .......................................................... [100%]
 
 ============================= 242 passed in ~28s ==============================
 ```
@@ -755,7 +760,7 @@ Honest about what this does not do:
 - **Quarantine is advisory, not enforced.** The record is annotated and
   returned; routing it to a dead-letter path is the caller's job. A stricter
   design would have the orchestrator withhold it from the main stream.
-- **The AST screen is a denylist, not a capability sandbox.** See
+- **The AST screen is an allowlist, not a capability sandbox.** See
   [Security Model](#-security-model).
 - **Three of four pipelines are simulated.** Only `weather` hits a real API,
   and it returns the same observation for up to an hour — so repeated live
