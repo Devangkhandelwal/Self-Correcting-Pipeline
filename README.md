@@ -574,7 +574,7 @@ container or VM with seccomp and no network.
 │       ├── config.py          # all configuration, read from env
 │       └── logger.py          # rotating logs + JSONL audit trail
 │
-└── tests/                     # 242 tests
+└── tests/                     # the offline suite
     ├── test_api_validation.py      # request validation, bounds, health
     ├── test_dedup.py               # fingerprinting, tracker, replay injection
     ├── test_e2e_pipeline.py        # end-to-end weather cycle
@@ -690,29 +690,18 @@ the ingestion stage rather than a deployment knob.
 pytest tests/ -v
 ```
 
-242 tests, roughly 28 seconds. The suite runs **entirely offline**: a
-`conftest.py` fixture serves the weather pipeline from its cached baseline, so
-no test depends on Open-Meteo being reachable. Before that fixture, live HTTP
+Half a minute or so. The suite runs **entirely offline**: a `conftest.py`
+fixture serves the weather pipeline from its cached baseline, so no test
+depends on Open-Meteo being reachable. Before that fixture, live HTTP
 dominated the runtime and made the suite fail without a network connection.
 
-What they cover:
+The CI badge at the top of this file reports the current test count and
+result; it is deliberately the only place either is stated, since a count
+written into prose is true the day it is written and stale by the next
+commit that adds a test.
 
-```text
-tests/test_api_validation.py ............                               [  4%]
-tests/test_dedup.py ....................                                [ 13%]
-tests/test_e2e_pipeline.py .                                            [ 13%]
-tests/test_heldout_data.py ..                                           [ 14%]
-tests/test_injector.py .                                                [ 14%]
-tests/test_layer1.py ..                                                 [ 15%]
-tests/test_multidomain_healing.py ..................................................... [ 37%]
-tests/test_outlier_healing.py ............                              [ 42%]
-tests/test_provenance.py .........                                      [ 46%]
-tests/test_quarantine.py ................................               [ 59%]
-tests/test_sandbox_security.py ........................................ [ 76%]
-tests/test_value_compatibility.py .......................................................... [100%]
-
-============================= 242 passed in ~28s ==============================
-```
+What each file covers is listed under
+[Project Structure](#-project-structure) above, one line per file.
 
 The suite deliberately enumerates **every declared rename pair** rather than
 letting the injector pick at random. An earlier random version masked a real
